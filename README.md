@@ -1,8 +1,8 @@
 # Zipo
 
-原生、极简、支持 **AES-256 加密压缩** 与 **不解压预览** 的 macOS 纯 Rust 归档工具（独立运行，零 Electron，零后台常驻）。
+原生、极简、支持 **AES-256 加密压缩** 与 **不解压预览** 的 macOS 原生归档工具（独立运行，零 Electron，零后台常驻）。
 
-[![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B%20(Apple%20Silicon)-007AFF?style=flat-square&logo=apple)](https://github.com/MistRipple/zipo-releases/releases/latest)
+[![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B%20Universal%202-007AFF?style=flat-square&logo=apple)](https://github.com/MistRipple/zipo-releases/releases/latest)
 [![Pure Rust](https://img.shields.io/badge/Built%20with-Pure%20Rust%20%2B%20AppKit-DEA584?style=flat-square&logo=rust)](https://github.com/MistRipple/zipo-releases)
 [![Release](https://img.shields.io/github/v/release/MistRipple/zipo-releases?style=flat-square&label=Latest&color=2EA043)](https://github.com/MistRipple/zipo-releases/releases/latest)
 
@@ -67,43 +67,29 @@
 - 支持「折叠子菜单（Zipo ▶）」与「平铺展开」两种右键样式，可在设置中一键启用与切换
 
 ### 5. 原生轻量化设计
-- 100% 纯 Rust + 原生 AppKit（macOS 26+ 自动启用 Liquid Glass，macOS 13–15 自动降级原生磨砂）
+- Rust 核心与原生 AppKit 界面，Finder Sync 使用 Objective-C 桥接，RAR 解压使用 UnRAR C++ 库。
 - 零 Electron、零 WebView、零后台常驻进程（关闭所有窗口且无任务时自动退出，不占常驻内存）
 - 内置中英双语实时切换、浅色/深色自动跟随系统，以及基于 Ed25519 签名的应用内一键自动更新
 
 ---
 
-## 安装方式
+## 安装与升级
 
-### 方式一：Homebrew（推荐，支持 Homebrew 7+）
+**macOS 13 及以上 · Apple Silicon 和 Intel**
+
+[下载 Zipo 0.1.1 通用安装包](https://github.com/MistRipple/zipo-releases/releases/download/v0.1.1/Zipo-v0.1.1-universal.dmg) · [版本说明与校验和](https://github.com/MistRipple/zipo-releases/releases/tag/v0.1.1) · [查看最新版](https://github.com/MistRipple/zipo-releases/releases/latest)
+
+两种芯片共用一个 Universal 2 安装包，macOS 会自动选择原生版本。打开 DMG，将 `Zipo.app` 拖入「应用程序」。从旧版 arm64 安装包首次升级时，请先退出应用，再使用新版 DMG 或 Homebrew。此版本使用 MistRipple 自签名，未经 Apple 公证。macOS 可能限制首次启动。
+
+**使用 Homebrew 安装**
 
 ```bash
 brew tap MistRipple/tap
 brew trust --cask mistripple/tap/zipo
-brew install --cask MistRipple/tap/zipo
-xattr -dr com.apple.quarantine /Applications/Zipo.app && open -a Zipo
+brew install --cask mistripple/tap/zipo
 ```
 
-> **说明**：Zipo 当前使用 MistRipple 专属自签名代码签名证书（尚未接入 Apple 开发者公证），因此首次安装或升级后请执行上述 `xattr -dr com.apple.quarantine /Applications/Zipo.app` 清除 macOS 隔离属性。使用自签名证书后，后续更新不会丢失已授予的系统权限。
-
-**升级与彻底卸载**：
-
-```bash
-# 升级到最新版本
-brew upgrade --cask MistRipple/tap/zipo
-xattr -dr com.apple.quarantine /Applications/Zipo.app
-
-# 彻底卸载（含偏好设置与缓存）
-brew uninstall --cask --zap MistRipple/tap/zipo
-```
-
-### 方式二：手动下载 DMG / ZIP
-
-前往 [GitHub Releases](https://github.com/MistRipple/zipo-releases/releases/latest) 下载最新的 `Zipo-v*-arm64.dmg`（或 `.zip`），拖入「应用程序」后在终端运行一次：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Zipo.app && open -a Zipo
-```
+升级用 `brew upgrade --cask mistripple/tap/zipo`，卸载用 `brew uninstall --cask mistripple/tap/zipo`。
 
 首次启动后，可在 **偏好设置 → 访达扩展** 中点击「一键注册并启用」，开启 Finder 右键菜单。
 
@@ -111,22 +97,27 @@ xattr -dr com.apple.quarantine /Applications/Zipo.app && open -a Zipo
 
 ## English Overview
 
-**Zipo** is a fast, native, pure-Rust macOS archive viewer, smart extractor, and AES-256 compressor (macOS 13.0+, Apple Silicon). Zero Electron, zero background daemon, zero clutter.
+**Zipo** is a fast, native Rust-based macOS archive viewer, smart extractor, and AES-256 compressor (macOS 13+, Apple Silicon and Intel). Zero Electron, zero background daemon, zero clutter.
 
 - **Pure-Rust Open Archive Engines**: Create, browse, and extract `ZIP` (AES-256), `7z` (AES-256 + optional encrypted filename headers), and `TAR` / `TAR.GZ` / `TAR.ZST` / `TAR.XZ` / `TAR.BZ2`, plus single-file `.gz`/`.xz`/`.bz2`/`.zst`.
-- **Read-Only RAR Support**: Preview and extract RAR4 / RAR5 archives (including password-protected RARs).
+- **Read-Only RAR Support**: Use the bundled UnRAR C++ library to preview and extract RAR4 / RAR5 archives (including password-protected RARs).
 - **Smart Extract & Partial Extraction**: Prevents double-folder nesting, repairs Windows GBK/Big5/Shift-JIS filename mojibake, strips `.DS_Store`/`__MACOSX` on compression, and blocks Zip Slip path traversal.
 - **Standalone Finder Sync Extension (`dev.zipo.app.finder-sync`)**: Right-click any archive or folder in Finder to preview, smart-extract, quick-ZIP, or encrypt—completely isolated from other Finder extensions.
 - **Built-in Ed25519 Auto-Updater**: Signed manifest verification, atomic APFS app swap, and bilingual Chinese/English UI with automatic Light/Dark mode.
 
-### Install via Homebrew
+### Installation
+
+[Download Zipo 0.1.1 for macOS](https://github.com/MistRipple/zipo-releases/releases/download/v0.1.1/Zipo-v0.1.1-universal.dmg) · [Release notes and checksums](https://github.com/MistRipple/zipo-releases/releases/tag/v0.1.1) · [Latest release](https://github.com/MistRipple/zipo-releases/releases/latest)
+
+The Universal 2 DMG runs natively on Apple Silicon and Intel Macs with macOS 13 or later. Open the disk image and drag `Zipo.app` to Applications. To upgrade from the arm64-only version, quit the app and use the new DMG or Homebrew. This release is self-signed by MistRipple and has not been notarized by Apple. macOS may restrict first launch.
 
 ```bash
 brew tap MistRipple/tap
 brew trust --cask mistripple/tap/zipo
-brew install --cask MistRipple/tap/zipo
-xattr -dr com.apple.quarantine /Applications/Zipo.app && open -a Zipo
+brew install --cask mistripple/tap/zipo
 ```
+
+To upgrade, run `brew upgrade --cask mistripple/tap/zipo`. To uninstall, run `brew uninstall --cask mistripple/tap/zipo`.
 
 ---
 
